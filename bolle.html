@@ -169,7 +169,7 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
 .stat .v.green{color:var(--home)} .stat .v.red{color:var(--out)}
 
 /* graph */
-.graph-card{margin-top:30px;padding:22px 18px 14px;border:1px solid var(--line);border-radius:24px;
+.graph-card{margin-top:22px;padding:18px 18px 12px;border:1px solid var(--line);border-radius:24px;
   background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
 .graph-head{display:flex;align-items:center;justify-content:space-between;margin:0 6px 6px}
 .graph-head h3{font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -236,7 +236,7 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
   .hero{padding:0} .stage{height:168px;margin-bottom:0} .cat{width:128px} .halo{width:180px;height:180px} .wave{width:120px;height:120px}
   .mouse{bottom:22px} .bowl{bottom:4px} .status{font-size:2.6rem;margin-top:2px}
   .timer{margin-top:9px;padding:8px 16px} .timer b{font-size:1rem}
-  .feed{margin-top:12px;gap:8px} .feed>div{padding:9px 8px} .feed b{font-size:1.35rem;margin:0} .stats{margin-top:12px}
+  .feed{margin-top:12px;gap:8px} .feed>div{padding:9px 8px} .feed b{font-size:1.35rem;margin:0} .stats{margin-top:12px} .graph-card{margin-top:14px;padding:14px 12px 8px}
 }
 
 .foot{margin-top:22px;text-align:center;color:var(--faint);font-size:.78rem}
@@ -339,6 +339,15 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
     <p class="chance" id="chance" hidden></p>
   </div>
 
+  <div class="graph-card">
+    <div class="graph-head">
+      <h3>Døgnet</h3>
+      <div class="legend"><span><i style="background:var(--home)"></i>Hjemme</span><span><i style="background:var(--out)"></i>Ude</span></div>
+    </div>
+    <svg id="clock" viewBox="0 0 320 344" role="img" aria-label="Døgnur"></svg>
+    <p class="clock-note" id="clockNote"></p>
+  </div>
+
   <div class="feed" id="feed" hidden>
     <div><small>Sidst serveret</small><b id="lastFeed"></b><small id="lastAgo"></small></div>
     <div><small>Næste servering</small><b id="nextFeed"></b><small id="nextIn"></small></div>
@@ -358,15 +367,6 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
       <p class="left" id="left"></p>
     </div>
   </section>
-
-  <div class="graph-card">
-    <div class="graph-head">
-      <h3>Døgnet</h3>
-      <div class="legend"><span><i style="background:var(--home)"></i>Hjemme</span><span><i style="background:var(--out)"></i>Ude</span></div>
-    </div>
-    <svg id="clock" viewBox="0 0 320 344" role="img" aria-label="Døgnur"></svg>
-    <p class="clock-note" id="clockNote"></p>
-  </div>
 
   <div class="foot">Opdateret <b id="updated">—</b> · Home&nbsp;Assistant</div>
 </div>
