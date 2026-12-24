@@ -400,7 +400,9 @@ const LINES = {
   ate:    ["Portionen var acceptabel. Betjeningen kunne smile mere.","Tak. Hvornår er næste måltid?","Fire stjerner. Der manglede laks.",
            "Maden gør mig tyk, men jeg elsker den alligevel.",
            "Man sover så godt på en fuld mave."],
-  soon:   ["Jeg har ikke spist i 100 år. Jeg har talt efter.","Jeg stirrer på automaten. Det plejer at virke.","Er det bare mig, eller går uret langsomt?"],
+  soon:   ["Jeg har ikke spist i 100 år. Jeg har talt efter.","Jeg stirrer på automaten. Det plejer at virke.","Er det bare mig, eller går uret langsomt?",
+           "Maden gør mig tyk, men jeg elsker den alligevel.",
+           "Mens jeg sover, drømmer jeg om genboens søde hunkat."],
   night:  ["Sover. Tag en besked.","Lukket. Åbner igen, når det passer mig.",
            "Man sover så godt på en fuld mave.",
            "Mens jeg sover, drømmer jeg om genboens søde hunkat."],
@@ -459,11 +461,19 @@ function refresh(){
 
   const plan = f && f.meals.length ? mealPlan(f, now, upd) : null;
 
+  /* sandsynlighed for at være hjemme om en time: står i den øverste ramme, men rykker ned under
+     tiden, når rammen bruges til en advarsel */
+  const dur = (now - new Date(DATA.stateSince))/60000, step = [15,60,180,360].filter(x => dur >= x).length;
+  const pct = Math.min(95, CHANCE[home ? "home" : "out"][Math.floor(dkMin(now)/60)][step]);
+  const chance = pct + "\u00a0% sandsynlighed for, at han " + (home ? "også " : "") + "er hjemme om en time.";
+  $("chance").hidden = stale || !probs.length;
+  $("chance").textContent = chance;
+
   /* øverste ramme: problemer først, ellers Bølles invitation til næste måltid på en rimelig
      besøgstid (kl. 8-20). Vises altid, så den intet røber om, hvem der er hjemme */
   const nm = dkMin(now), day = plan && f.on ? plan.meals.filter(m => m.t >= 480 && m.t <= 1200) : [], v = day.find(m => m.t > nm) || day[0];
-  const calm = v ? ["Næste servering med publikum: " + (v.t > nm ? "i dag" : "i morgen") + " kl.\u00a0" + v.time.replace(":",".") + ".", "Et glimrende tidspunkt at aflægge mig et besøg. Bifald er velkomment."]
-    : ["Alt er under kontrol", "Ingen alarmer. Kun den daglige kæl kan mangle."];
+  const calm = v ? ["Næste servering med publikum: " + (v.t > nm ? "i dag" : "i morgen") + " kl.\u00a0" + v.time.replace(":",".") + ".", "Et glimrende tidspunkt at aflægge mig et besøg. " + chance]
+    : ["Alt er under kontrol", "Ingen alarmer. Kun den daglige kæl kan mangle. " + chance];
   $("alert").hidden = false;
   $("alert").className = "alert" + (probs.some(x => x.lvl === "bad") ? " bad" : probs.length ? " warn" : "");
   $("alertHead").textContent = probs.length ? probs.map(x => x.h).join(" · ") : calm[0];
@@ -473,12 +483,6 @@ function refresh(){
   document.body.classList.toggle("stale", stale);
 
   const ago = f && f.last ? (now - new Date(f.last))/60000 : null;
-
-  /* sandsynlighed for at være hjemme om en time */
-  const dur = (now - new Date(DATA.stateSince))/60000, step = [15,60,180,360].filter(x => dur >= x).length;
-  const pct = Math.min(95, CHANCE[home ? "home" : "out"][Math.floor(dkMin(now)/60)][step]);
-  $("chance").hidden = stale;
-  $("chance").textContent = pct + " % chance for, at han " + (home ? "også " : "") + "er hjemme om en time";
 
   /* taleboble */
   const hr = Math.floor(dkMin(now)/60), night = hr >= 23 || hr < 6;
