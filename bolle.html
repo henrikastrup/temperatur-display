@@ -114,6 +114,12 @@ body.home.act-sleep .zzz span:nth-child(2){animation-delay:.45s}
 body.home.act-sleep .zzz span:nth-child(3){animation-delay:.9s}
 @keyframes zfloat{0%{opacity:0;transform:translateY(8px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-24px) scale(1.1)}}
 .bowl{bottom:36px;left:50%;margin-left:-30px;width:60px}
+/* 10 minutters spisning: hovedet nede i skålen */
+body.home.eating .bowl{opacity:1;width:84px;margin-left:-42px;z-index:3}
+body.home.eating .catHead{transform:translateY(58px);animation:munch 1.5s ease-in-out infinite}
+body.home.eating .eyesOpen{opacity:0}
+body.home.eating .eyesShut{opacity:1}
+@keyframes munch{0%,100%{transform:translateY(54px)}50%{transform:translateY(66px)}}
 body.home.act-eat .bowl{animation:popIn 3.6s ease}
 @keyframes popIn{0%{opacity:0;transform:translateY(10px) scale(.7)}14%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0}}
 .hearts{bottom:50%;left:39%;display:flex;gap:9px}
@@ -254,6 +260,7 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
         <path d="M150 262 C196 264 206 214 182 192 C171 182 157 188 161 201" fill="none" stroke="url(#fur)" stroke-width="18" stroke-linecap="round"/>
         <!-- slank siddende krop -->
         <path d="M109 268 C86 260 86 198 103 166 C109 153 113 150 120 150 C127 150 131 153 137 166 C154 198 154 260 131 268 Z" fill="url(#fur)"/>
+        <g class="catHead">
         <!-- ører: høje og grale -->
         <path d="M97 96 L83 34 L122 78 Z" fill="url(#fur)"/>
         <path d="M143 96 L157 34 L118 78 Z" fill="url(#fur)"/>
@@ -284,6 +291,7 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
         <g stroke="#bcc4e6" stroke-width="1.2" opacity=".3" stroke-linecap="round">
           <line x1="93" y1="131" x2="58" y2="125"/><line x1="93" y1="135" x2="59" y2="141"/>
           <line x1="147" y1="131" x2="182" y2="125"/><line x1="147" y1="135" x2="181" y2="141"/>
+        </g>
         </g>
       </svg>
       <!-- mus (kun synlig under jagt når ude) -->
@@ -374,7 +382,7 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
    Siden er offentlig: skriv ALDRIG besøg, ferie eller hvem der er hjemme her.
    ====================================================================== */
 const DATA_URL = "https://gist.githubusercontent.com/henrikastrup/c63cbd4512ed39547a870f959fe775f9/raw/bolle.json";
-const STALE_MIN = 20, LONG_OUT_H = 12, LOW_DAYS = 2, LOW_BATTERY = 20, MEAL_GRACE = 15;
+const STALE_MIN = 20, LONG_OUT_H = 12, LOW_DAYS = 2, LOW_BATTERY = 20, MEAL_GRACE = 15, EAT_MIN = 10;
 
 const $ = id => document.getElementById(id);
 const p2 = n => String(n).padStart(2,"0");
@@ -397,6 +405,14 @@ const LINES = {
            "Jeg fanger de små frække mus.",
            "Mus er fyldt med dejlige vitaminer.",
            "Jeg vogter haven mod fremmede katte."],
+  eating: ["Endelig kom maden.",
+           "Det var på tide, at automaten lukkede maden ud.",
+           "Maden kom, fordi jeg ventede lige foran automaten.",
+           "Forstyr ikke. Kunstneren arbejder.",
+           "Jeg stirrede på automaten, og den gav efter.",
+           "Mums. Er det allerede halvt tomt?",
+           "Jeg tygger ikke. Det er spild af tid.",
+           "Nej, du må ikke smage."],
   ate:    ["Portionen var acceptabel. Betjeningen kunne smile mere.","Tak. Hvornår er næste måltid?","Fire stjerner. Der manglede laks.",
            "Maden gør mig tyk, men jeg elsker den alligevel.",
            "Man sover så godt på en fuld mave.",
@@ -491,10 +507,17 @@ function refresh(){
 
   const ago = f && f.last ? (now - new Date(f.last))/60000 : null;
 
+  /* spiser: de første 10 minutter efter en fodring. Madplanens tid tæller med, fordi automatens
+     egen melding kan være nogle minutter forsinket */
+  const eating = home && !stale && !!f && !f.blocked &&
+    ((ago !== null && ago >= 0 && ago < EAT_MIN) || (!!plan && f.on && plan.meals.some(m => m.st !== "missed" && nm >= m.t && nm - m.t < EAT_MIN)));
+  document.body.classList.toggle("eating", eating);
+
   /* taleboble */
   const hr = Math.floor(dkMin(now)/60), night = hr >= 23 || hr < 6;
   const mood = stale ? "stale" : probs.some(x => x.k === "blocked") ? "blocked"
     : !home ? (night ? "outNight" : "outDay")
+    : eating ? "eating"
     : ago !== null && ago < 20 ? "ate"
     : plan && plan.next && plan.next.inMin <= 45 ? "soon"
     : night ? "night" : "home";
@@ -542,9 +565,10 @@ function tick(){
 }
 
 /* animationer: ude = jagt hvert 10. sek, hjemme = sove/spise/kæle hvert 9. sek */
+/* mens han spiser efter en fodring, står madskålen fremme hele tiden (body.eating) */
 const acts = ["sleep","eat","cuddle"]; let act = 0;
 function animate(){
-  if(!DATA) return;
+  if(!DATA || document.body.classList.contains("eating")) return;
   const home = DATA.status === "home", c = home ? "act-" + acts[act++ % acts.length] : "chasing";
   if(c === "act-sleep") document.body.style.setProperty("--sleepTilt", (Math.random()<.5?"-":"") + (3 + Math.round(Math.random()*4)) + "deg");
   document.body.classList.add(c);
