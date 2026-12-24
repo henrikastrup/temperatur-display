@@ -465,7 +465,7 @@ function refresh(){
      tiden, når rammen bruges til en advarsel */
   const dur = (now - new Date(DATA.stateSince))/60000, step = [15,60,180,360].filter(x => dur >= x).length;
   const pct = Math.min(95, CHANCE[home ? "home" : "out"][Math.floor(dkMin(now)/60)][step]);
-  const chance = pct + "\u00a0% sandsynlighed for, at han " + (home ? "også " : "") + "er hjemme om en time.";
+  const chance = pct + "\u00a0% sikkert at han er hjemme om en time.";
   $("chance").hidden = stale || !probs.length;
   $("chance").textContent = chance;
 
