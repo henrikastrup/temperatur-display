@@ -175,9 +175,27 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
 .graph-head h3{font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .legend{display:flex;gap:14px;font-size:.74rem;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
-#skyline{width:100%;height:auto;display:block}
-#skyline text{fill:var(--muted);font-family:'Space Grotesk';font-size:20px}
-@media(max-width:480px){#skyline text{font-size:34px}}
+#clock{width:100%;max-width:400px;height:auto;display:block;margin:10px auto 0}
+#clock .num{font-family:'Instrument Serif',Georgia,serif;font-size:23px;fill:#3b2c17;text-anchor:middle}
+.clock-note{margin:12px 6px 4px;text-align:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:1.15rem;color:var(--muted)}
+/* jagten på skiven: musen springer over katten i hver ende */
+#clock .run{animation:7s linear infinite}
+#clock .m-x{transform:translate(20px,0);animation-name:mouseRun} #clock .m-f{animation:7s step-end infinite mouseFlip}
+#clock .c-x{transform:translate(-26px,0);animation-name:catRun} #clock .c-f{animation:7s step-end infinite catFlip}
+#clock .bob{animation:bob .28s ease-in-out infinite alternate}
+#clock .leg{animation:leg .14s ease-in-out infinite alternate} #clock .leg.b{animation-direction:alternate-reverse}
+#clock .snooze{animation:snooze 2.6s ease-in-out infinite alternate}
+#clock .z{animation:zz 3.6s ease-out infinite;opacity:.75} #clock .z.b{animation-delay:1.2s} #clock .z.c{animation-delay:2.4s}
+#clock .dream{animation:dream 9s ease-in-out infinite}
+@keyframes mouseRun{0%{transform:translate(-10px,0)}35%{transform:translate(50px,0)}39%{transform:translate(41px,-22px)}43%{transform:translate(30px,-29px)}47%{transform:translate(18px,-20px)}50%{transform:translate(10px,0)}85%{transform:translate(-50px,0)}89%{transform:translate(-41px,-22px)}93%{transform:translate(-30px,-29px)}97%{transform:translate(-18px,-20px)}100%{transform:translate(-10px,0)}}
+@keyframes mouseFlip{0%{transform:scaleX(1)}35%{transform:scaleX(-1)}85%{transform:scaleX(1)}100%{transform:scaleX(1)}}
+@keyframes catRun{0%{transform:translate(-40px,0)}35%{transform:translate(18px,0)}43%{transform:translate(38px,0)}50%{transform:translate(40px,0)}85%{transform:translate(-18px,0)}93%{transform:translate(-38px,0)}100%{transform:translate(-40px,0)}}
+@keyframes catFlip{0%{transform:scaleX(1)}46%{transform:scaleX(-1)}96%{transform:scaleX(1)}100%{transform:scaleX(1)}}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-2.5px) rotate(4deg)}}
+@keyframes leg{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+@keyframes snooze{from{transform:scale(1,1)}to{transform:scale(1.03,1.09)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}25%{opacity:.85}100%{opacity:0;transform:translate(7px,-13px)}}
+@keyframes dream{0%,30%{opacity:0}42%,88%{opacity:1}100%{opacity:0}}
 
 @media(max-width:480px){.stat{padding:14px 6px}.stat .v{font-size:1.15rem;white-space:nowrap}.stat .l{font-size:.66rem}}
 /* besked øverst: skal jeg gøre noget? */
@@ -346,7 +364,8 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
       <h3>Døgnet</h3>
       <div class="legend"><span><i style="background:var(--home)"></i>Hjemme</span><span><i style="background:var(--out)"></i>Ude</span></div>
     </div>
-    <svg id="skyline" viewBox="0 0 1000 250" preserveAspectRatio="none"></svg>
+    <svg id="clock" viewBox="0 0 320 344" role="img" aria-label="Døgnur"></svg>
+    <p class="clock-note" id="clockNote"></p>
   </div>
 
   <div class="foot">Opdateret <b id="updated">—</b> · Home&nbsp;Assistant</div>
@@ -586,30 +605,74 @@ function animate(){
   setTimeout(() => document.body.classList.remove(c), home ? 3600 : 2300);
 }
 
-/* døgnet 0-24 i rigtige tidsrum, frem til sidste melding */
-function skyline(){
-  const A = DATA.activity, W=1000, pad=14, bottom=196, homeY=150, outY=58;
-  const x = m => pad + (W-2*pad)*m/1440, end = dkMin(new Date(DATA.updated));
-  let g=`<defs>
-    <linearGradient id="gH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--home)" stop-opacity=".55"/><stop offset="1" stop-color="var(--home)" stop-opacity=".05"/></linearGradient>
-    <linearGradient id="gO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--out)" stop-opacity=".6"/><stop offset="1" stop-color="var(--out)" stop-opacity=".05"/></linearGradient>
-  </defs>`;
-  for(let h=0;h<=24;h+=6){
-    g+=`<line x1="${x(h*60)}" y1="40" x2="${x(h*60)}" y2="${bottom}" stroke="var(--line)"/>`;
-    g+=`<text x="${x(h*60)}" y="${bottom+38}" text-anchor="${h===0?"start":h===24?"end":"middle"}">${p2(h)}</text>`;
+/* døgnuret: 24 timer med midnat øverst. Grøn krans = hjemme, rød = ude, sand = ikke sket endnu */
+const ROMAN = ["XXIV","III","VI","IX","XII","XV","XVIII","XXI"], CX = 160, CY = 188;
+const onDial = (r,m) => { const t = m/720*Math.PI; return [CX + r*Math.sin(t), CY - r*Math.cos(t)]; };
+const gap = (a,b) => { const d = Math.abs(a-b) % 1440; return Math.min(d,1440-d); };
+function ringArc(a,b,c){
+  if(b - a >= 1439) return `<circle cx="${CX}" cy="${CY}" r="128" fill="none" stroke="${c}" stroke-width="16"/>`;
+  const p = onDial(128,a), q = onDial(128,b);
+  return `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}A128 128 0 ${b-a>720?1:0} 1 ${q[0].toFixed(1)} ${q[1].toFixed(1)}" fill="none" stroke="${c}" stroke-width="16"/>`;
+}
+/* den side af skiven (6 timer) med mest af en farve. Stedet skal ligge ud for farven selv,
+   og blandt de gode steder vælges det, der er længst fra viser og den anden scene */
+function busiest(spans,avoid){
+  const spots = [];
+  for(let c=0;c<1440;c+=15){
+    if(!spans.some(([a,b]) => c >= a && c <= b)) continue;
+    let n = 0;
+    for(const [a,b] of spans) for(const k of [-1440,0,1440]) n += Math.max(0,Math.min(b+k,c+180) - Math.max(a+k,c-180));
+    spots.push([c,n]);
   }
-  g+=`<line x1="${pad}" y1="${bottom}" x2="${W-pad}" y2="${bottom}" stroke="var(--line)"/>`;
+  if(!spots.length) return (spans[0][0]+spans[0][1])/2;
+  const most = Math.max(...spots.map(p => p[1])), cost = c => avoid.reduce((s,[m,near,w]) => s + Math.max(0,near-gap(c,m))*w, 0);
+  return spots.filter(p => p[1] >= most*.6).map(([c,n]) => [c,n-cost(c)]).sort((p,q) => q[1]-p[1])[0][0];
+}
+const BLACK = "#1d1a22", GOLD = "#ffd24a", PINK = "#e79aa8";
+const leg = (x,y,l,b,c,w) => `<g transform="translate(${x} ${y})"><g class="leg${b?" b":""}"><path d="M0 0V${l}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/></g></g>`;
+const MOUSE = `<g class="bob"><path d="M-8 -5C-15 -4 -14 -12 -21 -10" fill="none" stroke="${PINK}" stroke-width="1.6" stroke-linecap="round"/>
+  ${leg(-4,-3,3.5,0,"#6f6a78",1.8)}${leg(4,-3,3.5,1,"#6f6a78",1.8)}
+  <path d="M-9 -4Q-8 -13 1 -12Q9 -11 13 -5Q12 -2 6 -2H-6Q-9 -2 -9 -4Z" fill="#8d8896"/><circle cx="2" cy="-12.5" r="4" fill="#8d8896"/><circle cx="2" cy="-12.5" r="2.3" fill="${PINK}"/>
+  <circle cx="7.5" cy="-7.5" r="1.2" fill="#111"/><circle cx="13" cy="-5" r="1.3" fill="${PINK}"/><path d="M13 -4L21 -9L22 -2Z" fill="${GOLD}" stroke="#b98a3c" stroke-width=".7"/></g>`;
+const CAT = `<g class="bob"><path d="M-15 -13C-24 -15 -21 -28 -29 -29" fill="none" stroke="${BLACK}" stroke-width="4" stroke-linecap="round"/>
+  ${leg(-11,-7,6.5,0,BLACK,3.6)}${leg(-6,-7,6.5,1,BLACK,3.6)}${leg(6,-7,6.5,0,BLACK,3.6)}${leg(11,-7,6.5,1,BLACK,3.6)}
+  <ellipse cx="-1" cy="-12" rx="17" ry="7.5" fill="${BLACK}"/>
+  <path d="M7 -17L8 -31L14 -26H19L24 -31L26 -17Q26 -9 16.500 -9Q7 -9 7 -17Z" fill="${BLACK}"/>
+  <circle cx="13.500" cy="-19" r="3.4" fill="${GOLD}"/><circle cx="21" cy="-19" r="3.4" fill="${GOLD}"/><circle cx="14.800" cy="-19" r="1.500" fill="#111"/><circle cx="22.300" cy="-19" r="1.500" fill="#111"/>
+  <path d="M16 -14H21L19 -10.500Z" fill="${PINK}"/></g>`;
+/* sover rullet sammen med nathue og drømmer om fisk */
+const SLEEPER = `<ellipse cx="0" cy="15" rx="37" ry="7" fill="#b4465a"/><ellipse cx="0" cy="13" rx="33" ry="5" fill="#d9707f"/>
+  <g class="snooze" style="transform-origin:0 14px"><path d="M-27 13C-31 -7 -10 -15 5 -12C22 -10 30 1 27 13Z" fill="${BLACK}"/>
+  <path d="M27 10C27 17 8 17 -4 14" fill="none" stroke="#3a3543" stroke-width="5" stroke-linecap="round"/></g>
+  <path d="M-29 4L-28 -9L-20 -4H-14L-7 -9L-6 4Q-6 14 -17.500 14Q-29 14 -29 4Z" fill="${BLACK}"/>
+  <path d="M-25 3Q-22.500 6 -20 3M-15 3Q-12.500 6 -10 3" fill="none" stroke="${GOLD}" stroke-width="1.700" stroke-linecap="round"/><path d="M-19 7H-16L-17.500 9Z" fill="${PINK}"/>
+  <path d="M-26 -4Q-24 -20 -37 -17Q-22 -27 -9 -4Z" fill="#4a6fb5"/><path d="M-27 -3L-8 -3" stroke="#f5f0e4" stroke-width="4" stroke-linecap="round"/><circle cx="-37" cy="-16" r="3.500" fill="#f5f0e4"/>
+  <g font-family="Georgia,serif" font-style="italic" font-weight="700" fill="#2f7d5d"><text class="z" x="-3" y="-13" font-size="10">z</text><text class="z b" x="2" y="-18" font-size="12">z</text><text class="z c" x="-2" y="-22" font-size="14">Z</text></g>
+  <g class="dream"><circle cx="9" cy="-15" r="1.800" fill="#fff"/><circle cx="14" cy="-20" r="2.800" fill="#fff"/><ellipse cx="30" cy="-29" rx="17" ry="10.500" fill="#fff" stroke="#cbb98f" stroke-width=".8"/>
+  <path d="M19 -29Q28 -37 36 -29L42 -34V-24L36 -29Q28 -21 19 -29Z" fill="#5b9bd5"/><circle cx="24" cy="-30" r="1.200" fill="#111"/></g>`;
+
+function clock(){
+  const A = DATA.activity, end = dkMin(new Date(DATA.updated)), home = [], out = [];
   A.labels.forEach((l,i) => {
-    const a = toMin(l), b = i+1<A.labels.length ? toMin(A.labels[i+1]) : end;
-    if(b <= a) return;
-    const x1=x(a), x2=x(b), out=A.states[i]===1, y=out?outY:homeY, r=Math.min(9,(x2-x1)/2);
-    g+=`<path d="M${x1} ${bottom} L${x1} ${y+r} Q${x1} ${y} ${x1+r} ${y} L${x2-r} ${y} Q${x2} ${y} ${x2} ${y+r} L${x2} ${bottom} Z" fill="url(#${out?"gO":"gH"})"/>`;
-    g+=`<line x1="${x1+r}" y1="${y}" x2="${x2-r}" y2="${y}" stroke="var(--${out?"out":"home"})" stroke-width="3.5" stroke-linecap="round"/>`;
+    const a = toMin(l), b = i+1 < A.labels.length ? toMin(A.labels[i+1]) : end;
+    if(b > a) (A.states[i]===1 ? out : home).push([a,b]);
   });
-  const nx=x(end);
-  g+=`<line x1="${nx}" y1="40" x2="${nx}" y2="${bottom}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 4"/>
-    <circle cx="${nx}" cy="${DATA.status==="home"?homeY:outY}" r="5" fill="#fff"/><text x="${Math.min(W-40,Math.max(40,nx))}" y="30" text-anchor="middle">NU</text>`;
-  $("skyline").innerHTML = g;
+  const sum = L => L.reduce((n,[a,b]) => n+b-a,0), f = n => n.toFixed(1);
+  let g = `<circle cx="160" cy="18" r="12" fill="none" stroke="#b98a3c" stroke-width="5"/><rect x="152" y="27" width="16" height="16" rx="3" fill="#b98a3c"/>
+    <circle cx="${CX}" cy="${CY}" r="152" fill="#b98a3c"/><circle cx="${CX}" cy="${CY}" r="146" fill="#e3bf74"/><circle cx="${CX}" cy="${CY}" r="142" fill="#7d5a22"/><circle cx="${CX}" cy="${CY}" r="139" fill="#f5ead0"/>
+    <circle cx="${CX}" cy="${CY}" r="128" fill="none" stroke="#dccfae" stroke-width="16"/>`;
+  home.forEach(([a,b]) => g += ringArc(a,b,"#2fb583")); out.forEach(([a,b]) => g += ringArc(a,b,"#e0485c"));
+  for(let h=0;h<24;h++){ const big = h%3===0, p = onDial(118,h*60), q = onDial(big?110:114,h*60); g += `<path d="M${f(p[0])} ${f(p[1])}L${f(q[0])} ${f(q[1])}" stroke="#3b2c17" stroke-width="${big?2.2:1}"/>`; }
+  ROMAN.forEach((n,i) => { const p = onDial(94,i*180); g += `<text class="num" x="${f(p[0])}" y="${f(p[1]+7)}">${n}</text>`; });
+  g += `<g transform="translate(${CX} ${CY}) rotate(${f(end/4)})"><path d="M-2 16V-92H-7L0 -110L7 -92H2V16Z" fill="#23304f"/><circle cy="-66" r="6.500" fill="#f5ead0" stroke="#23304f" stroke-width="3"/></g><circle cx="${CX}" cy="${CY}" r="7" fill="#b98a3c"/><circle cx="${CX}" cy="${CY}" r="2.500" fill="#7d5a22"/>`;
+  const hunt = sum(out) >= 10 ? busiest(out,[[end,150,.2]]) : null;
+  const nap = sum(home) >= 10 ? busiest(home,[[end,180,.4]].concat(hunt===null ? [] : [[hunt,600,1]])) : null;
+  if(nap !== null){ const p = onDial(56,nap); g += `<g transform="translate(${f(p[0])} ${f(p[1])})">${SLEEPER}</g>`; }
+  if(hunt !== null){ const p = onDial(56,hunt); g += `<g transform="translate(${f(p[0])} ${f(p[1]+12)})"><g class="run m-x"><g class="m-f">${MOUSE}</g></g><g class="run c-x"><g class="c-f">${CAT}</g></g></g>`; }
+  $("clock").innerHTML = g;
+  const say = L => L.map(([a,b]) => p2(Math.floor(a/60))+"."+p2(a%60)+" til "+p2(Math.floor(b/60))+"."+p2(b%60)).join(", ") || "slet ikke";
+  $("clock").setAttribute("aria-label", "Døgnur. Hjemme: " + say(home) + ". Ude: " + say(out) + ".");
+  $("clockNote").textContent = hunt===null ? "Ingen jagt i dag. Musen har fri." : nap===null ? "Jagt hele dagen. Musen fører." : "Rødt er jagt. Grønt er lur. Musen fører.";
 }
 
 function render(d){
@@ -622,7 +685,7 @@ function render(d){
   $("tripStat").textContent = d.tripsToday;
   const u = new Date(d.updated);
   $("updated").textContent = u.toLocaleDateString("da-DK",{...tz,day:"numeric",month:"short"}) + " kl. " + dkClock(u);
-  refresh(); tick(); skyline();
+  refresh(); tick(); clock();
 }
 
 async function loadData(){
