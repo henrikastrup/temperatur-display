@@ -413,6 +413,12 @@ const LINES = {
            "Mums. Er det allerede halvt tomt?",
            "Jeg tygger ikke. Det er spild af tid.",
            "Nej, du må ikke smage."],
+  eatingLate:["Maden har ventet på mig. Som det sig hør og bør.",
+           "Jeg kom hjem, så snart jeg kunne dufte det.",
+           "Forstyr ikke. Kunstneren arbejder.",
+           "Musejagt gør sulten. Heldigvis er her dækket op.",
+           "Jeg tygger ikke. Det er spild af tid.",
+           "Nej, du må ikke smage."],
   ate:    ["Portionen var acceptabel. Betjeningen kunne smile mere.","Tak. Hvornår er næste måltid?","Fire stjerner. Der manglede laks.",
            "Maden gør mig tyk, men jeg elsker den alligevel.",
            "Man sover så godt på en fuld mave.",
@@ -458,6 +464,27 @@ function mealPlan(f, now, upd){
   return {meals, next: nx ? {...nx, inMin: nx.t-nm} : first ? {...first, inMin: first.t+1440-nm, tomorrow:true} : null};
 }
 
+/* hvor mange minutter siden Bølle gik til den seneste mad. Var han hjemme, tæller det fra fodringen,
+   ellers fra første gang han kom hjem bagefter (late). Madplanens tid tæller med, fordi automatens egen
+   melding kan være forsinket. Dagsloggen starter ved midnat: var han ude dér, regnes aftensmaden for urørt */
+function mealStart(f, plan, now){
+  const nm = dkMin(now), today = [];
+  if(f.on && plan) plan.meals.forEach(m => { if(m.st !== "missed" && m.t <= nm) today.push(m.t); });
+  let fed = today.length ? Math.max(...today) : null;
+  if(f.last){
+    const d = new Date(f.last), same = dkDay(d) === dkDay(now);
+    if(same && d <= now) fed = Math.max(fed ?? 0, dkMin(d));
+    else if(!same && fed === null) fed = -1;
+  }
+  if(fed === null) return null;
+  const A = DATA.activity, spells = A.labels.map((l,i) => ({t:toMin(l), out:A.states[i] === 1}));
+  const at = spells.filter(x => x.t <= Math.max(fed,0)).pop();
+  if(!at) return null;
+  if(!at.out) return fed < 0 ? null : {min:nm - fed, late:false};
+  const back = spells.find(x => x.t > Math.max(fed,0) && !x.out);
+  return back ? {min:nm - back.t, late:true} : null;
+}
+
 function problems(now){
   const out = [], f = DATA.feeder;
   const age = (now - new Date(DATA.updated))/60000;
@@ -488,7 +515,7 @@ function refresh(){
      tiden, når rammen bruges til en advarsel */
   const dur = (now - new Date(DATA.stateSince))/60000, step = [15,60,180,360].filter(x => dur >= x).length;
   const pct = Math.min(95, CHANCE[home ? "home" : "out"][Math.floor(dkMin(now)/60)][step]);
-  const chance = pct + "\u00a0% sikkert at han er hjemme om en time.";
+  const chance = pct + "\u00a0% sikkert at jeg er hjemme om en time.";
   $("chance").hidden = stale || !probs.length;
   $("chance").textContent = chance;
 
@@ -507,17 +534,16 @@ function refresh(){
 
   const ago = f && f.last ? (now - new Date(f.last))/60000 : null;
 
-  /* spiser: de første 10 minutter efter en fodring. Madplanens tid tæller med, fordi automatens
-     egen melding kan være nogle minutter forsinket */
-  const eating = home && !stale && !!f && !f.blocked &&
-    ((ago !== null && ago >= 0 && ago < EAT_MIN) || (!!plan && f.on && plan.meals.some(m => m.st !== "missed" && nm >= m.t && nm - m.t < EAT_MIN)));
+  /* spiser i 10 minutter: fra maden kommer, hvis han er hjemme, ellers fra han kommer hjem til den */
+  const meal = home && !stale && f && !f.blocked ? mealStart(f, plan, now) : null;
+  const eating = !!meal && meal.min >= 0 && meal.min < EAT_MIN;
   document.body.classList.toggle("eating", eating);
 
   /* taleboble */
   const hr = Math.floor(dkMin(now)/60), night = hr >= 23 || hr < 6;
   const mood = stale ? "stale" : probs.some(x => x.k === "blocked") ? "blocked"
     : !home ? (night ? "outNight" : "outDay")
-    : eating ? "eating"
+    : eating ? (meal.late ? "eatingLate" : "eating")
     : ago !== null && ago < 20 ? "ate"
     : plan && plan.next && plan.next.inMin <= 45 ? "soon"
     : night ? "night" : "home";
