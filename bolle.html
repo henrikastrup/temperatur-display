@@ -186,7 +186,7 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
 #clock .leg{animation:leg .14s ease-in-out infinite alternate} #clock .leg.b{animation-direction:alternate-reverse}
 #clock .snooze{animation:snooze 2.6s ease-in-out infinite alternate}
 #clock .z{animation:zz 3.6s ease-out infinite;opacity:.75} #clock .z.b{animation-delay:1.2s} #clock .z.c{animation-delay:2.4s}
-#clock .dream{animation:dream 9s ease-in-out infinite}
+#clock .dream{opacity:0;animation:dream 28s ease-in-out infinite} #clock .dream:first-child{opacity:1}
 @keyframes mouseRun{0%{transform:translate(-10px,0)}35%{transform:translate(50px,0)}39%{transform:translate(41px,-22px)}43%{transform:translate(30px,-29px)}47%{transform:translate(18px,-20px)}50%{transform:translate(10px,0)}85%{transform:translate(-50px,0)}89%{transform:translate(-41px,-22px)}93%{transform:translate(-30px,-29px)}97%{transform:translate(-18px,-20px)}100%{transform:translate(-10px,0)}}
 @keyframes mouseFlip{0%{transform:scaleX(1)}35%{transform:scaleX(-1)}85%{transform:scaleX(1)}100%{transform:scaleX(1)}}
 @keyframes catRun{0%{transform:translate(-40px,0)}35%{transform:translate(18px,0)}43%{transform:translate(38px,0)}50%{transform:translate(40px,0)}85%{transform:translate(-18px,0)}93%{transform:translate(-38px,0)}100%{transform:translate(-40px,0)}}
@@ -195,7 +195,7 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
 @keyframes leg{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
 @keyframes snooze{from{transform:scale(1,1)}to{transform:scale(1.03,1.09)}}
 @keyframes zz{0%{opacity:0;transform:translate(0,4px)}25%{opacity:.85}100%{opacity:0;transform:translate(7px,-13px)}}
-@keyframes dream{0%,30%{opacity:0}42%,88%{opacity:1}100%{opacity:0}}
+@keyframes dream{0%,3%{opacity:0}6%,22%{opacity:1}25%,100%{opacity:0}}
 
 @media(max-width:480px){.stat{padding:14px 6px}.stat .v{font-size:1.15rem;white-space:nowrap}.stat .l{font-size:.66rem}}
 /* besked øverst: skal jeg gøre noget? */
@@ -648,8 +648,15 @@ const SLEEPER = `<ellipse cx="0" cy="15" rx="37" ry="7" fill="#b4465a"/><ellipse
   <path d="M-25 3Q-22.500 6 -20 3M-15 3Q-12.500 6 -10 3" fill="none" stroke="${GOLD}" stroke-width="1.700" stroke-linecap="round"/><path d="M-19 7H-16L-17.500 9Z" fill="${PINK}"/>
   <path d="M-26 -4Q-24 -20 -37 -17Q-22 -27 -9 -4Z" fill="#4a6fb5"/><path d="M-27 -3L-8 -3" stroke="#f5f0e4" stroke-width="4" stroke-linecap="round"/><circle cx="-37" cy="-16" r="3.500" fill="#f5f0e4"/>
   <g font-family="Georgia,serif" font-style="italic" font-weight="700" fill="#2f7d5d"><text class="z" x="-3" y="-13" font-size="10">z</text><text class="z b" x="2" y="-18" font-size="12">z</text><text class="z c" x="-2" y="-22" font-size="14">Z</text></g>
-  <g class="dream"><circle cx="9" cy="-15" r="1.800" fill="#fff"/><circle cx="14" cy="-20" r="2.800" fill="#fff"/><ellipse cx="30" cy="-29" rx="17" ry="10.500" fill="#fff" stroke="#cbb98f" stroke-width=".8"/>
-  <path d="M19 -29Q28 -37 36 -29L42 -34V-24L36 -29Q28 -21 19 -29Z" fill="#5b9bd5"/><circle cx="24" cy="-30" r="1.200" fill="#111"/></g>`;
+  <g id="dreams"></g>`;
+/* drømmene skiftes, 7 sekunder hver: fisk, mus, pigekat og fyldt madskål */
+const DREAMS = [
+  `<path d="M18 -31Q28 -40 37 -31L44 -37V-25L37 -31Q28 -22 18 -31Z" fill="#5b9bd5"/><circle cx="23.5" cy="-32" r="1.3" fill="#111"/>`,
+  `<path d="M22 -27C16 -26 18 -33 14 -33" fill="none" stroke="${PINK}" stroke-width="1.5" stroke-linecap="round"/><path d="M21 -26Q22 -36 32 -35Q41 -34 45 -28Q44 -25 39 -25H23Q21 -25 21 -26Z" fill="#8d8896"/><circle cx="33" cy="-36" r="4" fill="#8d8896"/><circle cx="33" cy="-36" r="2.2" fill="${PINK}"/><circle cx="39" cy="-30.5" r="1.2" fill="#111"/><circle cx="45" cy="-28" r="1.3" fill="${PINK}"/>`,
+  `<g transform="translate(31 -31) scale(.84) translate(-31 32)"><path d="M18 -30L18.5 -41L24.5 -37H30.5L36.500 -41L37 -30Q36.500 -22 27.500 -22Q18.500 -22 18 -30Z" fill="#f3e3cf" stroke="#c9a77c" stroke-width=".8"/><ellipse cx="23.500" cy="-31" rx="1.9" ry="2.300" fill="#3f8fd0"/><ellipse cx="31.500" cy="-31" rx="1.900" ry="2.300" fill="#3f8fd0"/><path d="M21.500 -32.500L19.300 -34M22.500 -33.500L21 -35.500M33.500 -32.500L35.700 -34M32.500 -33.500L34 -35.500" stroke="#3b2c17" stroke-width=".9" stroke-linecap="round"/><path d="M26 -27.500H29L27.500 -26Z" fill="#e0485c"/><circle cx="21" cy="-28" r="1.500" fill="${PINK}" opacity=".7"/><circle cx="34" cy="-28" r="1.500" fill="${PINK}" opacity=".7"/><path d="M34 -38L29.500 -41.500V-35ZM34 -38L38.500 -41.500V-35Z" fill="#e0485c"/><circle cx="34" cy="-38" r="1.400" fill="#b4304a"/><path d="M43 -28C38 -32 40.500 -36 43 -33.500C45.500 -36 48 -32 43 -28Z" fill="#e0485c"/></g>`,
+  `<path d="M20 -31Q22 -39 27 -37Q31 -42 35 -37Q40 -38 41 -31Z" fill="#9a5b2c"/><circle cx="25" cy="-34" r="1.500" fill="#6f3d19"/><circle cx="31" cy="-37" r="1.500" fill="#c98a4f"/><circle cx="35.500" cy="-33.500" r="1.500" fill="#6f3d19"/><path d="M16.500 -31H44.500L41 -22H20Z" fill="#d1495b"/><path d="M25 -26.500Q28 -29.500 31.500 -26.500L34 -28.500V-24.500L31.500 -26.500Q28 -23.500 25 -26.500Z" fill="#fff"/>`
+];
+const dreams = () => { const t = Date.now()/1000 % 28; return DREAMS.map((d,i) => `<g class="dream" style="animation-delay:${(i*7-t-28).toFixed(1)}s"><circle cx="8" cy="-15" r="1.8" fill="#fff"/><circle cx="12.5" cy="-20" r="2.8" fill="#fff"/><ellipse cx="31" cy="-31" rx="20" ry="13.5" fill="#fff" stroke="#cbb98f" stroke-width=".8"/>${d}</g>`).join(""); };
 
 function clock(){
   const A = DATA.activity, end = dkMin(new Date(DATA.updated)), home = [], out = [];
@@ -670,6 +677,7 @@ function clock(){
   if(nap !== null){ const p = onDial(56,nap); g += `<g transform="translate(${f(p[0])} ${f(p[1])})">${SLEEPER}</g>`; }
   if(hunt !== null){ const p = onDial(56,hunt); g += `<g transform="translate(${f(p[0])} ${f(p[1]+12)})"><g class="run m-x"><g class="m-f">${MOUSE}</g></g><g class="run c-x"><g class="c-f">${CAT}</g></g></g>`; }
   $("clock").innerHTML = g;
+  if($("dreams")) $("dreams").innerHTML = dreams();
   const say = L => L.map(([a,b]) => p2(Math.floor(a/60))+"."+p2(a%60)+" til "+p2(Math.floor(b/60))+"."+p2(b%60)).join(", ") || "slet ikke";
   $("clock").setAttribute("aria-label", "Døgnur. Hjemme: " + say(home) + ". Ude: " + say(out) + ".");
   $("clockNote").textContent = hunt===null ? "Ingen jagt i dag. Musen har fri." : nap===null ? "Jagt hele dagen. Musen fører." : "Rødt er jagt. Grønt er lur. Musen fører.";
