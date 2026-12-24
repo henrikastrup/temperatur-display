@@ -167,7 +167,54 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
 .legend{display:flex;gap:14px;font-size:.74rem;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
 #skyline{width:100%;height:auto;display:block}
-#skyline text{fill:var(--faint);font-family:'Space Grotesk';font-size:13px}
+#skyline text{fill:var(--muted);font-family:'Space Grotesk';font-size:20px}
+@media(max-width:480px){#skyline text{font-size:34px}}
+
+@media(max-width:480px){.stat{padding:14px 6px}.stat .v{font-size:1.15rem;white-space:nowrap}.stat .l{font-size:.66rem}}
+/* besked øverst: skal jeg gøre noget? */
+.alert{margin:22px auto 0;width:100%;max-width:560px;padding:13px 18px;border-radius:18px;
+  --c:var(--home);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 11%,transparent)}
+.alert.warn{--c:var(--eye)} .alert.bad{--c:var(--out)}
+.alert b{display:block;color:var(--c);font-weight:600;font-size:1rem}
+.alert p{margin-top:4px;font-size:.92rem;line-height:1.45;color:#cdd3ea}
+
+/* taleboble */
+.bubble{position:relative;max-width:340px;margin:16px auto 6px;padding:11px 17px;border-radius:18px;
+  background:#eef1fb;color:#12152a;font-weight:500;font-size:.97rem;line-height:1.35}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:15px;height:15px;margin-left:-7px;
+  background:inherit;transform:rotate(45deg);border-radius:0 0 4px 0}
+
+/* kantine + huskeliste */
+.card{margin-top:22px;padding:22px 20px;border:1px solid var(--line);border-radius:24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))}
+.card h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:1.9rem;line-height:1}
+.card .lead{color:var(--muted);font-size:.9rem;margin-top:6px}
+.feed{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;text-align:center}
+.feed>div{padding:12px 10px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.035)}
+.feed small{display:block;color:var(--muted);font-size:.82rem}
+.feed b{display:block;font-size:1.55rem;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0}
+.meals{list-style:none;margin-top:18px;border-top:1px solid var(--line)}
+.meals li{display:grid;grid-template-columns:3.4em 1fr auto;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.meals time{font-variant-numeric:tabular-nums;font-weight:600}
+.meals .g{color:var(--muted);font-size:.85rem;margin-left:6px;white-space:nowrap}
+.meals .st{font-size:.85rem;color:var(--muted);text-align:right}
+.meals .served .st{color:var(--home)} .meals .missed .st{color:var(--out)} .meals .next .st{color:var(--eye)}
+.left{margin-top:14px;font-size:.92rem;color:var(--muted)} .left b{color:var(--txt);font-weight:600}
+.todo{list-style:none;margin-top:14px}
+.todo label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;line-height:1.4}
+.todo input{flex:none;width:21px;height:21px;margin-top:1px;accent-color:var(--home)}
+.todo input:checked+span{color:var(--muted);text-decoration:line-through}
+[hidden]{display:none!important}
+@media(max-width:480px){
+  .app{padding:14px 16px 40px;min-height:0}
+  .title{font-size:2.9rem} .tagline{font-size:.7rem;margin-top:3px}
+  .alert{margin-top:12px;padding:11px 15px} .alert p{font-size:.88rem;margin-top:2px}
+  .bubble{margin-top:10px;margin-bottom:0;padding:9px 15px;font-size:.92rem}
+  .hero{padding:0} .stage{height:168px;margin-bottom:0} .cat{width:128px} .halo{width:180px;height:180px} .wave{width:120px;height:120px}
+  .mouse{bottom:22px} .bowl{bottom:4px} .status{font-size:2.6rem;margin-top:2px}
+  .timer{margin-top:9px;padding:8px 16px} .timer b{font-size:1rem}
+  .feed{margin-top:12px;gap:8px} .feed>div{padding:9px 8px} .feed b{font-size:1.35rem;margin:0} .stats{margin-top:12px}
+}
 
 .foot{margin-top:22px;text-align:center;color:var(--faint);font-size:.78rem}
 .foot b{color:var(--muted);font-weight:500}
@@ -183,7 +230,10 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
     <p class="tagline">Havens skr&aelig;k</p>
   </header>
 
+  <section class="alert" id="alert" role="status" hidden><b id="alertHead"></b><p id="alertText"></p></section>
+
   <div class="hero">
+    <div class="bubble" id="bubble" hidden></div>
     <div class="stage">
       <div class="halo"></div>
       <div class="wave"></div><div class="wave w2"></div><div class="wave w3"></div>
@@ -263,11 +313,36 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
     <div class="timer"><b id="dur">–</b><small id="since"></small></div>
   </div>
 
+  <div class="feed" id="feed" hidden>
+    <div><small>Sidst serveret</small><b id="lastFeed"></b><small id="lastAgo"></small></div>
+    <div><small>Næste servering</small><b id="nextFeed"></b><small id="nextIn"></small></div>
+  </div>
+
   <div class="stats">
     <div class="stat"><div class="v green" id="homeStat">–</div><div class="l">hjemme i dag</div></div>
     <div class="stat"><div class="v red" id="outStat">–</div><div class="l">ude i dag</div></div>
     <div class="stat"><div class="v" id="tripStat">–</div><div class="l">ture ud</div></div>
   </div>
+
+  <section class="card" id="kitchen" hidden>
+    <h2>Bølles Kantine</h2>
+    <p class="lead" id="kitchenLead"></p>
+    <div id="kitchenBody">
+      <ul class="meals" id="meals"></ul>
+      <p class="left" id="left"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Til Bølles personale</h2>
+    <p class="lead">Dagens opgaver. Lønnen udbetales i spind.</p>
+    <ul class="todo" id="todo">
+      <li><label><input type="checkbox"><span>Frisk vand i skålen. Gårsdagens vand er under hans niveau.</span></label></li>
+      <li><label><input type="checkbox"><span>Tøm kattebakken. Han taler ikke om det, og det gør vi heller ikke.</span></label></li>
+      <li><label><input type="checkbox"><span>Mindst fem minutters kæl. Han bestemmer, hvornår det er slut.</span></label></li>
+      <li><label><input type="checkbox"><span>Tjek dagens menu, før du tror på, at han ikke har fået mad.</span></label></li>
+    </ul>
+  </section>
 
   <div class="graph-card">
     <div class="graph-head">
@@ -281,140 +356,228 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
 </div>
 
 <script>
-/* =================== DATA — n8n / HA udfylder KUN dette =================
+/* =================== DATA (bolle.json, skrives af Home Assistant) ========
    status:      "home" | "out"
-   stateSince:  ISO-tid hvor nuværende status begyndte  (driver live-tælleren)
+   stateSince:  ISO-tid hvor nuværende status begyndte
    updated:     ISO-tid for sidste opdatering
-   *HoursToday: decimaltimer
-   tripsToday:  antal ture ud i dag
-   activity.labels[] : tidspunkter ("06.00")  — jævnt fordelt over døgnet
-   activity.states[] : 0 = hjemme, 1 = ude
+   *HoursToday: decimaltimer      tripsToday: antal ture ud i dag
+   activity:    labels[] = klokkeslæt for hvert skift ("04.52")
+                states[] = 0 hjemme, 1 ude, fra det klokkeslæt
+   feeder:      mangler = kantinen skjules, null = automaten svarer ikke
+     last: ISO-tid  on: madplan aktiv  low/blocked: true ved problem
+     battery: %     leftG / leftDays: foder tilbage
+     meals: [{label, time:"06:00", grams, state:"dispensed"|"pending"|...}]
+   Siden er offentlig: skriv ALDRIG besøg, ferie eller hvem der er hjemme her.
    ====================================================================== */
-const FALLBACK = {
-  status: "home",
-  stateSince: "2026-06-25T07:49:00",
-  updated: "2026-06-25T10:23:00",
-  homeHoursToday: 14.85,
-  outHoursToday: 9.15,
-  tripsToday: 4,
-  activity: {
-    labels: ["00","02","04","06","08","10","12","14","16","18","20","22","24"],
-    states: [0,   0,   1,   0,   0,   0,   1,   1,   0,   1,   0,   0,   0]
-  }
+const DATA_URL = "https://gist.githubusercontent.com/henrikastrup/c63cbd4512ed39547a870f959fe775f9/raw/bolle.json";
+const STALE_MIN = 20, LONG_OUT_H = 12, LOW_DAYS = 2, LOW_BATTERY = 20, MEAL_GRACE = 15;
+
+const $ = id => document.getElementById(id);
+const p2 = n => String(n).padStart(2,"0");
+const tz = {timeZone:"Europe/Copenhagen"};
+const dkClock = d => d.toLocaleTimeString("en-GB",{...tz,hour:"2-digit",minute:"2-digit"}).replace(":",".");
+const dkDay = d => d.toLocaleDateString("en-CA",tz);
+const toMin = t => { const [h,m] = String(t).split(/[.:]/); return +h*60 + (+m||0); };
+const dkMin = d => toMin(dkClock(d));
+const fmtH = h => { const t = Math.max(0,Math.round(h*60)); return Math.floor(t/60)+"t "+t%60+"m"; };
+const span = m => { m = Math.max(0,Math.round(m)); const h = Math.floor(m/60); return h ? h+" t "+m%60+" min" : m+" min"; };
+
+const LINES = {
+  stale:  ["Forbindelsen er væk. Jeg har det sikkert fint. Jeg har det altid fint.","Ingen signal. Endelig lidt privatliv."],
+  blocked:["Køkkenet er lukket. Dette er en skandale.","Der er mad derinde. Jeg er herude. Gør noget."],
+  outDay: ["Til møde i hækken. Kan ikke forstyrres.","På patrulje. Naboens kat er advaret.","Jeg inspicerer haven. Den lever ikke op til mine krav."],
+  outNight:["Nattevagt. Musene ved, hvem jeg er.","Ude med drengene. Vent ikke oppe."],
+  ate:    ["Portionen var acceptabel. Betjeningen kunne smile mere.","Tak. Hvornår er næste måltid?","Fire stjerner. Der manglede laks."],
+  soon:   ["Jeg har ikke spist i 100 år. Jeg har talt efter.","Jeg stirrer på automaten. Det plejer at virke.","Er det bare mig, eller går uret langsomt?"],
+  night:  ["Sover. Tag en besked.","Lukket. Åbner igen, når det passer mig."],
+  home:   ["Jeg arbejder hjemmefra.","Audiens gives. Medbring hænder til kæl.","Jeg ejer huset. De andre bor her bare.","Dagens program: sofa, vindueskarm, sofa."]
 };
-/* ============================ slut DATA ============================ */
 
-let TIMERS = [];
-function clearTimers(){ TIMERS.forEach(clearInterval); TIMERS = []; }
+let DATA = null, lastSig = null;
 
-function render(DATA){
-clearTimers();
-const home = DATA.status === "home";
-document.body.classList.toggle("out", !home);
-document.body.classList.toggle("home", home);
+/* måltidernes status lige nu, uanset hvornår data sidst blev hentet */
+function mealPlan(f, now, upd){
+  const nm = dkMin(now), sameDay = dkDay(now) === dkDay(upd), um = sameDay ? dkMin(upd) : -1;
+  const meals = [...f.meals].sort((a,b) => toMin(a.time)-toMin(b.time)).map(m => {
+    const t = toMin(m.time);
+    const served = sameDay && m.state === "dispensed" && t <= nm + MEAL_GRACE;
+    return {...m, t, st: served ? "served" : nm < t ? "wait" : um >= t + MEAL_GRACE ? "missed" : "now"};
+  });
+  const nx = f.on ? meals.find(m => m.st === "wait") : null;
+  if(nx) nx.st = "next";
+  const first = f.on ? meals[0] : null;
+  return {meals, next: nx ? {...nx, inMin: nx.t-nm} : first ? {...first, inMin: first.t+1440-nm, tomorrow:true} : null};
+}
 
-const M = ["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
-const p = n => String(n).padStart(2,"0");
-const clock = d => p(d.getHours())+"."+p(d.getMinutes());
-function fmtH(h){const H=Math.max(0,Math.floor(h)),Mn=Math.round((h-H)*60);return H+"t "+Mn+"m";}
+function problems(now){
+  const out = [], f = DATA.feeder;
+  const age = (now - new Date(DATA.updated))/60000;
+  if(age > STALE_MIN) return [{k:"stale",lvl:"warn",h:"Ingen friske nyheder",t:"Sidste melding kom for "+span(age)+" siden, så tallene kan være forkerte. Stol mere på dine egne øjne end på siden."}];
+  if(f === null) out.push({lvl:"warn",h:"Foderautomaten svarer ikke",t:"Den kan sagtens virke alligevel. Kig efter, om der er mad i skålen."});
+  if(f){
+    if(f.blocked) out.push({k:"blocked",lvl:"bad",h:"Foderautomaten er blokeret",t:"Se efter, om foderet sidder fast, og giv besked til Bølles sekretær."});
+    if(!f.on) out.push({lvl:"bad",h:"Madplanen er slået fra",t:"Der kommer ikke mad af sig selv. Giv besked til Bølles sekretær."});
+    if(f.meals.length && mealPlan(f,now,new Date(DATA.updated)).meals.some(m => m.st === "missed"))
+      out.push({lvl:"warn",h:"Et måltid ser ud til at mangle",t:"Kig i skålen, før du gør noget. Ekstra mad er præcis det, han håber på."});
+    if(f.low || (f.leftDays != null && f.leftDays < LOW_DAYS)) out.push({lvl:"warn",h:"Foderet er ved at slippe op",t:"Beholderen skal snart fyldes. Bølle har allerede bemærket det."});
+    if(f.battery != null && f.battery < LOW_BATTERY) out.push({lvl:"warn",h:"Automatens batteri er lavt",t:"Tjek, at stikket sidder i, og giv besked til Bølles sekretær."});
+  }
+  const outH = (now - new Date(DATA.stateSince))/36e5;
+  if(DATA.status === "out" && outH > LONG_OUT_H) out.push({lvl:"warn",h:"Bølle har været ude længe",t:"Over "+Math.floor(outH)+" timer. Prøv at kalde. Han hører det og overvejer sagen."});
+  return out;
+}
 
-document.getElementById("status").textContent = home ? "Hjemme" : "Ude";
-document.getElementById("homeStat").textContent = fmtH(DATA.homeHoursToday);
-document.getElementById("outStat").textContent = fmtH(DATA.outHoursToday);
-document.getElementById("tripStat").textContent = DATA.tripsToday;
+/* alt der afhænger af klokken: tegnes ved nye data og hvert 15. sekund */
+function refresh(){
+  if(!DATA) return;
+  const now = new Date(), home = DATA.status === "home", f = DATA.feeder, upd = new Date(DATA.updated);
+  const probs = problems(now), stale = probs.some(x => x.k === "stale");
 
-const since = new Date(DATA.stateSince);
-document.getElementById("since").textContent = "siden kl. " + clock(since);
-const upd = new Date(DATA.updated);
-document.getElementById("updated").textContent = p(upd.getDate())+". "+M[upd.getMonth()]+". kl. "+clock(upd);
+  const plan = f && f.meals.length ? mealPlan(f, now, upd) : null;
 
-/* live varigheds-tæller */
+  /* øverste ramme: problemer først, ellers Bølles invitation til næste måltid på en rimelig
+     besøgstid (kl. 8-20). Vises altid, så den intet røber om, hvem der er hjemme */
+  const nm = dkMin(now), day = plan && f.on ? plan.meals.filter(m => m.t >= 480 && m.t <= 1200) : [], v = day.find(m => m.t > nm) || day[0];
+  const calm = v ? ["Næste servering med publikum: " + (v.t > nm ? "i dag" : "i morgen") + " kl.\u00a0" + v.time.replace(":",".") + ".", "Et glimrende tidspunkt at aflægge mig et besøg. Bifald er velkomment."]
+    : ["Alt er under kontrol", "Ingen alarmer. Kun den daglige kæl kan mangle."];
+  $("alert").hidden = false;
+  $("alert").className = "alert" + (probs.some(x => x.lvl === "bad") ? " bad" : probs.length ? " warn" : "");
+  $("alertHead").textContent = probs.length ? probs.map(x => x.h).join(" · ") : calm[0];
+  $("alertText").textContent = probs.length ? probs.map(x => x.t).join(" ") : calm[1];
+
+  $("status").textContent = (home ? "Hjemme" : "Ude") + (stale ? "?" : "");
+  document.body.classList.toggle("stale", stale);
+
+  const ago = f && f.last ? (now - new Date(f.last))/60000 : null;
+
+  /* taleboble */
+  const hr = Math.floor(dkMin(now)/60), night = hr >= 23 || hr < 6;
+  const mood = stale ? "stale" : probs.some(x => x.k === "blocked") ? "blocked"
+    : !home ? (night ? "outNight" : "outDay")
+    : ago !== null && ago < 20 ? "ate"
+    : plan && plan.next && plan.next.inMin <= 45 ? "soon"
+    : night ? "night" : "home";
+  const L = LINES[mood];
+  $("bubble").hidden = false;
+  $("bubble").textContent = L[Math.floor(now/30000) % L.length];
+
+  /* kantine */
+  $("kitchen").hidden = f === undefined;
+  $("kitchenBody").hidden = $("feed").hidden = !plan;
+  if(f !== undefined) $("kitchenLead").textContent = !plan ? "Køkkenet svarer ikke på telefonen lige nu." : stale ? "Menuen fra sidste melding." : "Køkkenet passer sig selv. Klager afleveres mundtligt, gerne kl. 05.";
+  if(plan){
+    if(f.last){
+      const d = new Date(f.last), days = Math.round((new Date(dkDay(now)) - new Date(dkDay(d)))/864e5);
+      $("lastFeed").textContent = "kl. " + dkClock(d);
+      $("lastAgo").textContent = days === 0 ? "for " + span(ago) + " siden" : days === 1 ? "i går" : "for " + days + " dage siden";
+    } else { $("lastFeed").textContent = "Ukendt"; $("lastAgo").textContent = ""; }
+    const n = plan.next;
+    $("nextFeed").textContent = n ? "kl. " + n.time.replace(":",".") : "Ingen planlagt";
+    $("nextIn").textContent = n ? (n.tomorrow ? "i morgen, " : "") + "om " + span(n.inMin) : "madplanen er slået fra";
+    const T = {served:"Serveret ✓", next:"Næste", wait:"Venter", now:"På vej", missed:"Ikke registreret"};
+    $("meals").replaceChildren(...plan.meals.map(m => {
+      const li = document.createElement("li"), t = document.createElement("time"), nm = document.createElement("span"), g = document.createElement("span"), st = document.createElement("span");
+      li.className = m.st; t.textContent = m.time.replace(":","."); nm.textContent = m.label;
+      g.className = "g"; g.textContent = m.grams + " g"; nm.append(g);
+      st.className = "st"; st.textContent = T[m.st];
+      li.append(t,nm,st); return li;
+    }));
+    $("left").hidden = f.leftDays == null;
+    const b = document.createElement("b"); b.textContent = "ca. " + Math.floor(f.leftDays) + (Math.floor(f.leftDays) === 1 ? " dag" : " dage");
+    $("left").replaceChildren("Foder i beholderen: nok til ", b, f.leftG != null ? " (" + Math.round(f.leftG) + "\u00a0g)" : "");
+  }
+}
+
 function tick(){
-  let s = Math.max(0, Math.floor((Date.now()-since.getTime())/1000));
-  const h=Math.floor(s/3600); s%=3600; const m=Math.floor(s/60); const sec=s%60;
-  document.getElementById("dur").textContent = (home?"Hjemme i ":"Ude i ") + (h?h+"t ":"") + m+"m " + p(sec)+"s";
-}
-tick(); TIMERS.push(setInterval(tick,1000));
-
-/* jagt-animation: kun når Bølle er ude — han jager en mus hvert 10. sekund */
-if(!home){
-  const chase = () => {
-    document.body.classList.add("chasing");
-    setTimeout(() => document.body.classList.remove("chasing"), 2300);
-  };
-  setTimeout(chase, 1800);
-  TIMERS.push(setInterval(chase, 10000));
+  if(!DATA) return;
+  if(document.body.classList.contains("stale")){
+    $("dur").textContent = "Sidste melding"; $("since").textContent = "kl. " + dkClock(new Date(DATA.updated)); return;
+  }
+  const since = new Date(DATA.stateSince);
+  let s = Math.max(0, Math.floor((Date.now()-since)/1000));
+  const h=Math.floor(s/3600); s%=3600;
+  $("dur").textContent = (DATA.status==="home"?"Hjemme i ":"Ude i ") + (h?h+"t ":"") + Math.floor(s/60)+"m " + p2(s%60)+"s";
+  $("since").textContent = "siden kl. " + dkClock(since);
 }
 
-/* hjemme-animation: Bølle sover / spiser / kæler — skifter hvert 9. sekund */
-if(home){
-  const acts = ["sleep","eat","cuddle"];
-  let i = 0;
-  const doAct = () => {
-    const a = acts[i % acts.length]; i++;
-    if(a === "sleep"){
-      document.body.style.setProperty("--sleepTilt", (Math.random()<.5?"-":"") + (3 + Math.round(Math.random()*4)) + "deg");
-    }
-    document.body.classList.add("act-" + a);
-    setTimeout(() => document.body.classList.remove("act-" + a), 3600);
-  };
-  setTimeout(doAct, 1500);
-  TIMERS.push(setInterval(doAct, 9000));
+/* animationer: ude = jagt hvert 10. sek, hjemme = sove/spise/kæle hvert 9. sek */
+const acts = ["sleep","eat","cuddle"]; let act = 0;
+function animate(){
+  if(!DATA) return;
+  const home = DATA.status === "home", c = home ? "act-" + acts[act++ % acts.length] : "chasing";
+  if(c === "act-sleep") document.body.style.setProperty("--sleepTilt", (Math.random()<.5?"-":"") + (3 + Math.round(Math.random()*4)) + "deg");
+  document.body.classList.add(c);
+  setTimeout(() => document.body.classList.remove(c), home ? 3600 : 2300);
 }
 
-/* ============ bespoke døgn-skyline (ren SVG) ============ */
-(function(){
-  const L=DATA.activity.labels, S=DATA.activity.states, n=L.length;
-  const W=1000,H=250, padL=14,padR=14, bottom=196, homeY=150, outY=58;
-  const x = i => padL + (W-padL-padR)*(i/(n-1));
-  const svg=document.getElementById("skyline");
-  let defs=`<defs>
+/* døgnet 0-24 i rigtige tidsrum, frem til sidste melding */
+function skyline(){
+  const A = DATA.activity, W=1000, pad=14, bottom=196, homeY=150, outY=58;
+  const x = m => pad + (W-2*pad)*m/1440, end = dkMin(new Date(DATA.updated));
+  let g=`<defs>
     <linearGradient id="gH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--home)" stop-opacity=".55"/><stop offset="1" stop-color="var(--home)" stop-opacity=".05"/></linearGradient>
     <linearGradient id="gO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--out)" stop-opacity=".6"/><stop offset="1" stop-color="var(--out)" stop-opacity=".05"/></linearGradient>
-    <filter id="gl" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>`;
-  let grid="";
-  for(let i=0;i<n;i+=2){ grid+=`<line x1="${x(i)}" y1="40" x2="${x(i)}" y2="${bottom}" stroke="var(--line)"/>`; }
-  grid+=`<line x1="${padL}" y1="${bottom}" x2="${W-padR}" y2="${bottom}" stroke="var(--line)"/>`;
-  // merge runs
-  let blocks="",caps="",i=0;
-  while(i<n-1){
-    let j=i; const s=S[i];
-    while(j+1<n-1 && S[j+1]===s) j++;
-    const x1=x(i), x2=x(j+1), y=s?outY:homeY, r=9, g=s?"gO":"gH", col=s?"var(--out)":"var(--home)";
-    blocks+=`<path d="M${x1} ${bottom} L${x1} ${y+r} Q${x1} ${y} ${x1+r} ${y} L${x2-r} ${y} Q${x2} ${y} ${x2} ${y+r} L${x2} ${bottom} Z" fill="url(#${g})"/>`;
-    caps+=`<line x1="${x1+r}" y1="${y}" x2="${x2-r}" y2="${y}" stroke="${col}" stroke-width="3.5" stroke-linecap="round" filter="url(#gl)"/>`;
-    i=j+1;
+  for(let h=0;h<=24;h+=6){
+    g+=`<line x1="${x(h*60)}" y1="40" x2="${x(h*60)}" y2="${bottom}" stroke="var(--line)"/>`;
+    g+=`<text x="${x(h*60)}" y="${bottom+38}" text-anchor="${h===0?"start":h===24?"end":"middle"}">${p2(h)}</text>`;
   }
-  let labels="";
-  for(let i=0;i<n;i+=2){ labels+=`<text x="${x(i)}" y="${bottom+26}" text-anchor="middle">${L[i]}</text>`; }
-  // NU markør
-  const nx=x(n-1);
-  const nowMark=`<line x1="${nx}" y1="40" x2="${nx}" y2="${bottom}" stroke="#fff" stroke-opacity=".25" stroke-dasharray="3 4"/>
-    <circle cx="${nx}" cy="${(S[n-1]?outY:homeY)}" r="5" fill="#fff"/><text x="${nx-4}" y="34" text-anchor="end" fill="#fff" opacity=".6">NU</text>`;
-  svg.innerHTML = defs+grid+blocks+caps+labels+nowMark;
-})();
+  g+=`<line x1="${pad}" y1="${bottom}" x2="${W-pad}" y2="${bottom}" stroke="var(--line)"/>`;
+  A.labels.forEach((l,i) => {
+    const a = toMin(l), b = i+1<A.labels.length ? toMin(A.labels[i+1]) : end;
+    if(b <= a) return;
+    const x1=x(a), x2=x(b), out=A.states[i]===1, y=out?outY:homeY, r=Math.min(9,(x2-x1)/2);
+    g+=`<path d="M${x1} ${bottom} L${x1} ${y+r} Q${x1} ${y} ${x1+r} ${y} L${x2-r} ${y} Q${x2} ${y} ${x2} ${y+r} L${x2} ${bottom} Z" fill="url(#${out?"gO":"gH"})"/>`;
+    g+=`<line x1="${x1+r}" y1="${y}" x2="${x2-r}" y2="${y}" stroke="var(--${out?"out":"home"})" stroke-width="3.5" stroke-linecap="round"/>`;
+  });
+  const nx=x(end);
+  g+=`<line x1="${nx}" y1="40" x2="${nx}" y2="${bottom}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 4"/>
+    <circle cx="${nx}" cy="${DATA.status==="home"?homeY:outY}" r="5" fill="#fff"/><text x="${Math.min(W-40,Math.max(40,nx))}" y="30" text-anchor="middle">NU</text>`;
+  $("skyline").innerHTML = g;
 }
 
-/* ====== Bølles egen datafil: en GitHub Gist, som Home Assistant opdaterer
-   ved hvert kattebesøg. Helt uafhængig af den gamle kat.html (som derfor
-   trygt kan slettes). Tjekker hvert 30. sekund og gentegner kun ved ændring,
-   så animationerne ikke nulstilles unødigt. ============================== */
-const DATA_URL = "https://gist.githubusercontent.com/henrikastrup/c63cbd4512ed39547a870f959fe775f9/raw/bolle.json";
-let lastSig = null;
+function render(d){
+  DATA = d;
+  const home = d.status === "home";
+  document.body.classList.toggle("out", !home);
+  document.body.classList.toggle("home", home);
+  $("homeStat").textContent = fmtH(d.homeHoursToday);
+  $("outStat").textContent = fmtH(d.outHoursToday);
+  $("tripStat").textContent = d.tripsToday;
+  const u = new Date(d.updated);
+  $("updated").textContent = u.toLocaleDateString("da-DK",{...tz,day:"numeric",month:"short"}) + " kl. " + dkClock(u);
+  refresh(); tick(); skyline();
+}
+
 async function loadData(){
   try{
     const r = await fetch(DATA_URL + "?t=" + Date.now(), {cache:"no-store"});
-    if(!r.ok) throw 0;
-    const d = await r.json();
-    const sig = JSON.stringify(d);
-    if(sig !== lastSig){ lastSig = sig; render(Object.assign({}, FALLBACK, d)); }
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json(), sig = JSON.stringify(d);
+    if(sig !== lastSig){ render(d); lastSig = sig; }
   }catch(e){
-    if(!lastSig){ lastSig = "fallback"; render(FALLBACK); }
+    if(!DATA){
+      $("status").textContent = "Ukendt"; $("dur").textContent = "Kan ikke hente nyt lige nu";
+      $("bubble").hidden = false; $("bubble").textContent = LINES.stale[0];
+    }
   }
 }
+
+/* huskelisten huskes på telefonen og starter forfra hver dag */
+(function(){
+  const boxes = [...document.querySelectorAll("#todo input")], key = "bolle-opgaver";
+  const read = () => { try{ const v = JSON.parse(localStorage.getItem(key)); return v && v.day === dkDay(new Date()) ? v.done : []; }catch(e){ return []; } };
+  const show = () => { const v = read(); boxes.forEach((b,i) => b.checked = !!v[i]); };
+  boxes.forEach(b => b.addEventListener("change", () => { try{ localStorage.setItem(key, JSON.stringify({day:dkDay(new Date()), done:boxes.map(x => x.checked)})); }catch(e){} }));
+  show(); document.addEventListener("visibilitychange", () => { if(!document.hidden) show(); });
+})();
+
 loadData();
 setInterval(loadData, 30000);
+setInterval(refresh, 15000);
+setInterval(tick, 1000);
+setTimeout(animate, 1500);
+setInterval(animate, 9500);
 </script>
 </body>
 </html>
