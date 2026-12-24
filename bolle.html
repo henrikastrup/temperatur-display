@@ -209,10 +209,6 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
 .meals .st{font-size:.85rem;color:var(--muted);text-align:right}
 .meals .served .st{color:var(--home)} .meals .missed .st{color:var(--out)} .meals .next .st{color:var(--eye)}
 .left{margin-top:14px;font-size:.92rem;color:var(--muted)} .left b{color:var(--txt);font-weight:600}
-.todo{list-style:none;margin-top:14px}
-.todo label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;line-height:1.4}
-.todo input{flex:none;width:21px;height:21px;margin-top:1px;accent-color:var(--home)}
-.todo input:checked+span{color:var(--muted);text-decoration:line-through}
 [hidden]{display:none!important}
 @media(max-width:480px){
   .app{padding:14px 16px 40px;min-height:0}
@@ -343,17 +339,6 @@ body.home.act-wash .wash span{display:inline-block;animation:sparkle 1.2s ease-i
       <ul class="meals" id="meals"></ul>
       <p class="left" id="left"></p>
     </div>
-  </section>
-
-  <section class="card">
-    <h2>Til Bølles personale</h2>
-    <p class="lead">Dagens opgaver. Lønnen udbetales i spind.</p>
-    <ul class="todo" id="todo">
-      <li><label><input type="checkbox"><span>Frisk vand i skålen. Gårsdagens vand er under hans niveau.</span></label></li>
-      <li><label><input type="checkbox"><span>Tøm kattebakken. Han taler ikke om det, og det gør vi heller ikke.</span></label></li>
-      <li><label><input type="checkbox"><span>Mindst fem minutters kæl. Han bestemmer, hvornår det er slut.</span></label></li>
-      <li><label><input type="checkbox"><span>Tjek dagens menu, før du tror på, at han ikke har fået mad.</span></label></li>
-    </ul>
   </section>
 
   <div class="graph-card">
@@ -653,15 +638,6 @@ async function loadData(){
     }
   }
 }
-
-/* huskelisten huskes på telefonen og starter forfra hver dag */
-(function(){
-  const boxes = [...document.querySelectorAll("#todo input")], key = "bolle-opgaver";
-  const read = () => { try{ const v = JSON.parse(localStorage.getItem(key)); return v && v.day === dkDay(new Date()) ? v.done : []; }catch(e){ return []; } };
-  const show = () => { const v = read(); boxes.forEach((b,i) => b.checked = !!v[i]); };
-  boxes.forEach(b => b.addEventListener("change", () => { try{ localStorage.setItem(key, JSON.stringify({day:dkDay(new Date()), done:boxes.map(x => x.checked)})); }catch(e){} }));
-  show(); document.addEventListener("visibilitychange", () => { if(!document.hidden) show(); });
-})();
 
 loadData();
 setInterval(loadData, 30000);
