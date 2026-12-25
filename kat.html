@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-<meta name="robots" content="noindex, nofollow">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hvor er Bolle?</title>
@@ -52,14 +51,14 @@
                     <div class="status-core outside">UDE</div>
                 </div>
                 <div class="status-text">Ude <span class="status-icon">🌳</span></div>
-                <div class="last-change">Status ændret: 12/25/26, 1:48 AM</div>
+                <div class="last-change">Status ændret: 12/25/26, 2:35 AM</div>
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <div class="stat-value">17t 2m</div>
+                        <div class="stat-value">17t 49m</div>
                         <div class="stat-label">Hjemme i dag</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-value">6t 58m</div>
+                        <div class="stat-value">6t 11m</div>
                         <div class="stat-label">Ude i dag</div>
                     </div>
                 </div>
@@ -81,7 +80,7 @@
         </div>
 
         <div class="footer">
-            Sidst opdateret: 12/25/26, 1:48 AM
+            Sidst opdateret: 12/25/26, 2:35 AM
         </div>
     </div>
 
@@ -98,7 +97,7 @@
             type: 'doughnut',
             data: {
                 labels: ['Tid Hjemme', 'Tid Ude'],
-                datasets: [{ data: [17.0394052984317, 6.96059470156829], backgroundColor: ['#2ecc71', '#e74c3c'], borderColor: ['#ffffff'], borderWidth: 4, hoverOffset: 8 }]
+                datasets: [{ data: [17.8162244323889, 6.18377556761106], backgroundColor: ['#2ecc71', '#e74c3c'], borderColor: ['#ffffff'], borderWidth: 4, hoverOffset: 8 }]
             },
             options: {
                 responsive: true, maintainAspectRatio: true, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { font: { size: 13, family: 'Poppins' }, padding: 20, generateLabels: function(chart) { const data = chart.data; if (data.labels.length && data.datasets.length) { return data.labels.map((label, i) => { const meta = chart.getDatasetMeta(0); const style = meta.controller.getStyle(i); const value = data.datasets[0].data[i]; const formattedTime = formatHours(value); return { text: label + ': ' + formattedTime, fillStyle: style.backgroundColor, strokeStyle: style.borderColor, lineWidth: style.borderWidth, hidden: isNaN(data.datasets[0].data[i]) || meta.data[i].hidden, index: i }; }); } return []; } } } }, animation: { animateRotate: true, duration: 1500 } }
@@ -108,10 +107,10 @@
         new Chart(activityCtx, {
             type: 'line',
             data: {
-                labels: ["04:52 AM","08:34 PM","09:57 PM","10:20 PM","12:51 AM","01:48 AM"],
+                labels: ["04:52 AM","08:34 PM","09:57 PM","10:20 PM","12:51 AM","01:48 AM","02:35 AM"],
                 datasets: [{
                     label: 'Status',
-                    data: [0,1,0,1,0,1],
+                    data: [0,1,0,1,0,0,1],
                     borderWidth: 3,
                     fill: true,
                     pointRadius: 0,
