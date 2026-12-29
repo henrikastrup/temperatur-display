@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-<meta name="robots" content="noindex, nofollow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Home Dashboard</title>
@@ -37,7 +36,7 @@
     <div class="container">
         <div class="header">
             <h1>🏠 Smart Home Dashboard</h1>
-            <div class="last-updated">Sidst opdateret: December 29, 2026 at 3:08 PM</div>
+            <div class="last-updated">Sidst opdateret: December 29, 2026 at 3:10 PM</div>
         </div>
 
         <div class="stats-grid">
@@ -64,7 +63,7 @@
                     <div class="stat-icon door-icon">🚪</div>
                     <div class="stat-title">Hoveddør</div>
                 </div>
-                <div class="stat-value">13<span class="stat-unit">åbninger i dag</span></div>
+                <div class="stat-value">14<span class="stat-unit">åbninger i dag</span></div>
                  <div class="stat-change">Sidst åbnet: 12:12 PM</div>
             </div>
         </div>
@@ -90,19 +89,19 @@
         
         new Chart(document.getElementById('tempChart').getContext('2d'), {
             type: 'line',
-            data: { labels: ["09:36 PM","09:36 PM","09:21 AM","09:39 AM","10:18 AM","10:19 AM","12:18 PM","12:18 PM","12:19 PM","12:20 PM","12:20 PM","12:21 PM","03:08 PM"], datasets: [{ label: 'Temperatur', data: ["20.5","20.5","20.7","20.7","20.5","20.5","21.2","21.2","21.2","21.2","21.2","21.2","20.2"], borderColor: '#ff6b6b', backgroundColor: 'rgba(255, 107, 107, 0.1)', borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 0 }] },
+            data: { labels: ["09:36 PM","09:36 PM","09:21 AM","09:39 AM","10:18 AM","10:19 AM","12:18 PM","12:18 PM","12:19 PM","12:20 PM","12:20 PM","12:21 PM","03:08 PM","03:10 PM"], datasets: [{ label: 'Temperatur', data: ["20.5","20.5","20.7","20.7","20.5","20.5","21.2","21.2","21.2","21.2","21.2","21.2","20.2","20.2"], borderColor: '#ff6b6b', backgroundColor: 'rgba(255, 107, 107, 0.1)', borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 0 }] },
             options: chartDefaultOptions
         });
 
         new Chart(document.getElementById('humidityChart').getContext('2d'), {
             type: 'line',
-            data: { labels: ["09:36 PM","09:36 PM","09:21 AM","09:39 AM","10:18 AM","10:19 AM","12:18 PM","12:18 PM","12:19 PM","12:20 PM","12:20 PM","12:21 PM","03:08 PM"], datasets: [{ label: 'Luftfugtighed', data: ["15","15","22","22","21","21","20","20","20","20","20","20","24"], borderColor: '#4ecdc4', backgroundColor: 'rgba(78, 205, 196, 0.1)', borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 0 }] },
+            data: { labels: ["09:36 PM","09:36 PM","09:21 AM","09:39 AM","10:18 AM","10:19 AM","12:18 PM","12:18 PM","12:19 PM","12:20 PM","12:20 PM","12:21 PM","03:08 PM","03:10 PM"], datasets: [{ label: 'Luftfugtighed', data: ["15","15","22","22","21","21","20","20","20","20","20","20","24","24"], borderColor: '#4ecdc4', backgroundColor: 'rgba(78, 205, 196, 0.1)', borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 0 }] },
             options: chartDefaultOptions
         });
 
         new Chart(document.getElementById('doorChart').getContext('2d'), {
             type: 'bar',
-            data: { labels: ["Wed","Thu","Fri","Sat","Sun","Mon","Tue"], datasets: [{ label: 'Åbninger', data: [13,0,7,22,30,17,13], backgroundColor: 'rgba(168, 237, 234, 0.7)', borderColor: '#4ecdc4', borderWidth: 2, borderRadius: 5 }] },
+            data: { labels: ["Wed","Thu","Fri","Sat","Sun","Mon","Tue"], datasets: [{ label: 'Åbninger', data: [13,0,7,22,30,17,14], backgroundColor: 'rgba(168, 237, 234, 0.7)', borderColor: '#4ecdc4', borderWidth: 2, borderRadius: 5 }] },
             options: { ...chartDefaultOptions, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
         });
     </script>
